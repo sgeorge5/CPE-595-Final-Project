@@ -15,10 +15,10 @@ from levels.config_rl import (
 from levels.peggle_env import PeggleEnv
 from levels.evaluate import model_observation
 
-RENDER_EVERY_N_EPISODES = 10  # Show episode 1, then 10, 20, 30, ...
+RENDER_EVERY_N_EPISODES = 10  
 PROGRESS_EVERY_N_SHOTS = 1000
 ANIMATION_FRAME_STRIDE = 8
-ANIMATION_DELAY = 0.02  # Display speed only; never changes the physics timestep.
+ANIMATION_DELAY = 0.02  
 
 
 class LiveGame:
@@ -224,7 +224,7 @@ def play_policy(model, config, label, seed=None, viewer=None, arrangement_label=
         if config.goal == "orange":
             seed = int(np.random.default_rng().integers(0, 2**32))
         else:
-            seed = 50042  # Preserve both all-peg models' original playback.
+            seed = 50042 
     env = PeggleEnv(config)
     observation, _ = env.reset(seed=seed)
     done, total_reward = False, 0.0
