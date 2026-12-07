@@ -223,7 +223,7 @@ def test_back_menu_and_fresh_model_demonstration(monkeypatch, capsys):
 
 
 class TestViewer:
-    """Exercise real environment recording/callbacks without a desktop window."""
+
     __test__ = False
 
     def __init__(self):
@@ -441,7 +441,7 @@ def test_orange_arrangement_options_reach_both_playback_modes(monkeypatch, capsy
 
 def test_orange_arrangement_back_returns_without_loading_or_training(monkeypatch, capsys):
     import play
-    # Arrangement Back -> mode Back -> source Back -> select the all-peg model.
+
     answers = iter(["1", "1", "2", "4", "3", "3", "2", "1", "2"])
     monkeypatch.setattr("builtins.input", lambda prompt: next(answers))
     loaded, played = [], []
@@ -484,14 +484,14 @@ def test_display_preserves_training_actions_weights_and_terminal_boards():
                 assert shot["action"] == int(buffer.actions[i, 0, 0])
                 np.testing.assert_array_equal(shot["observation"], buffer.observations[i, 0])
                 np.testing.assert_array_equal(shot["next_observation"], buffer.next_observations[i, 0])
-                # Terminal images must survive the automatic reset, with the old board's hits.
+             
                 if buffer.dones[i, 0]:
                     assert shot["info"]["shots_used"] == 10 and shot["next_observation"][-1] == 0
                     assert shot["trajectory"][-1]["is_hit"] == shot["next_observation"][:-1].astype(bool).tolist()
         else:
             assert not env.unwrapped.record_trajectory and env.unwrapped.trajectory == []
         env.close()
-    # Only compare filled replay slots; unused np.empty memory is unspecified.
+
     for measured in results[1:]:
         for left, right in zip(results[0][0], measured[0]):
             np.testing.assert_array_equal(left[:64], right[:64])
