@@ -101,7 +101,7 @@ def load_policy(path=None, train_if_missing=False):
         if path or not train_if_missing:
             raise FileNotFoundError(chosen)
         from levels.train_dqn import train_model_two
-        print("No Model 2 checkpoint found. Starting the initial and demonstration-assisted training stages.")
+        print("No Model 3 checkpoint found. Starting the initial and demonstration-assisted training stages.")
         chosen = train_model_two()
     model = DQN.load(chosen, device="cpu")
     assert model.observation_space.shape == (78,) and model.action_space.n == 21
@@ -112,9 +112,9 @@ def playback(show=True, checkpoint=None):
     from levels.visualize_data import demonstrate
     model = load_policy(checkpoint)
     game, _ = play(model)
-    print(f"DQN Model 2 cleared {game['pegs_cleared']}/77 in {game['shots_used']} greedy shots.")
+    print(f"Model 3 (Demonstration-assisted DQN) cleared {game['pegs_cleared']}/77 in {game['shots_used']} greedy shots.")
     print("This policy was trained using simulator demonstrations and DQN replay learning.")
-    return demonstrate(model, all_pegs_config(), "DQN Model 2", show=show)
+    return demonstrate(model, all_pegs_config(), "Model 3: Demonstration-assisted DQN", show=show)
 
 
 def main():

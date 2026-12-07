@@ -11,7 +11,7 @@ from stable_baselines3.common.callbacks import BaseCallback
 from stable_baselines3.common.monitor import Monitor
 from levels.config_rl import (CONFIG, DEFAULT_TIMESTEPS, DQN_POLICY, DQN_SETTINGS, SEED,
     IMPROVED_MODELS_DIR, IMPROVED_RESULTS_DIR, CHECKPOINT_INTERVAL,
-    VALIDATION_EPISODES, VALIDATION_SEED, ORIGINAL_LEVEL1_MODEL_PATH, RESULTS_DIR, BEST_MODEL_PATH)
+    VALIDATION_EPISODES, VALIDATION_SEED, ORIGINAL_LEVEL1_MODEL_PATH, RESULTS_DIR)
 from levels.peggle_env import PeggleEnv
 from levels.evaluate import run_policy
 from levels.visualize_data import plt, TrainingDisplay
@@ -120,42 +120,6 @@ def load_training_model(path, env, warmup=200):
         print('No saved replay buffer: retaining weights/optimizer and collecting fresh experience.')
         model.learning_starts = model.num_timesteps + warmup
     return model
-
-
-def record_experiment(name, config, model, episodes):
-    scores = pd.read_csv(os.path.join(IMPROVED_RESULTS_DIR, name, 'checkpoint_evaluation.csv'))
-    best = scores[scores.is_best].iloc[0]
-    row = {'experiment':name,'observation':config.observation,
-        'input_size':model.observation_space.shape[0],'learning_rate':model.learning_rate,
-        'empty_shot_penalty':config.empty_shot_penalty,'total_training_shots':model.num_timesteps,
-        'completed_episodes':len(episodes),'best_step':int(best.timesteps),
-        'validation_clearance_pct':best.orange_cleared_pct,
-        'validation_win_rate_pct':best.success_rate_pct,
-        'validation_distinct_angles':int(best.distinct_angles)}
-    path = os.path.join(IMPROVED_RESULTS_DIR, 'experiments.csv')
-    previous = pd.read_csv(path) if os.path.exists(path) else pd.DataFrame()
-    if len(previous):
-        previous = previous[previous.experiment != name]
-    data = pd.concat([previous,pd.DataFrame([row])],ignore_index=True)
-    data.to_csv(path,index=False)
-    return data
-
-
-def select_best_experiment():
-    experiments = pd.read_csv(os.path.join(IMPROVED_RESULTS_DIR, 'experiments.csv'))
-    selected = experiments.iloc[0]
-    for _, row in experiments.iterrows():
-        if (row.validation_clearance_pct,row.validation_win_rate_pct) > (
-                selected.validation_clearance_pct,selected.validation_win_rate_pct):
-            selected = row
-    source = os.path.join(IMPROVED_MODELS_DIR, selected.experiment, 'best_model.zip')
-    shutil.copyfile(source,BEST_MODEL_PATH)
-    shutil.copyfile(os.path.splitext(source)[0] + '.pkl', os.path.splitext(BEST_MODEL_PATH)[0] + '.pkl')
-    selection = selected.to_dict()
-    selection['source_model'] = str(source)
-    selection['published_model'] = str(BEST_MODEL_PATH)
-    pd.DataFrame([selection]).to_csv(os.path.join(IMPROVED_RESULTS_DIR, 'selected_model.csv'),index=False)
-    return selection
 
 
 def train_agent(total_timesteps=DEFAULT_TIMESTEPS, seed=SEED, model_path=None,
