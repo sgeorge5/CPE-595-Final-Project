@@ -22,7 +22,6 @@ ANIMATION_DELAY = 0.02
 
 
 class LiveGame:
-    """Draw recorded frames from the real environment, without stepping it."""
 
     def __init__(self):
         try:
@@ -112,7 +111,6 @@ class LiveGame:
 
 
 class ObservedTrainingEnv(gym.Wrapper):
-    """Save one real training shot before SB3 automatically resets the board."""
 
     def __init__(self, env, display):
         super().__init__(env)
@@ -144,7 +142,6 @@ class ObservedTrainingEnv(gym.Wrapper):
 
 
 class TrainingDisplay(BaseCallback):
-    """Read SB3's real actions/rewards; never select actions or change training."""
 
     def __init__(self, label, total_steps, viewer=None, render_every=None):
         super().__init__()
@@ -219,7 +216,7 @@ class TrainingDisplay(BaseCallback):
 
 
 def play_policy(model, config, label, seed=None, viewer=None, arrangement_label=None):
-    """Random orange arrangements by default; actions always use greedy inference."""
+
     if seed is None:
         if config.goal == "orange":
             seed = int(np.random.default_rng().integers(0, 2**32))
